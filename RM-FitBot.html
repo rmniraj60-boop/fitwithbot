@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 RM FitBot - आपका Personal AI Coach</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .floating-bg {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.1;
+            pointer-events: none;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .bg1 {
+            top: 20%;
+            right: 10%;
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+        }
+
+        .bg2 {
+            bottom: 20%;
+            left: 10%;
+            width: 400px;
+            height: 400px;
+            background: #a855f7;
+            animation-delay: 7s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(20px); }
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+            background: rgba(15, 23, 42, 0.8);
+            transform: translateY(-5px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            border: none;
+            background: rgba(71, 85, 105, 0.3);
+            color: #93c5fd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(71, 85, 105, 0.5);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(71, 85, 105, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .stat-box {
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .lang-btn {
+            padding: 6px 14px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            background: rgba(15, 23, 42, 0.6);
+            color: #93c5fd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .lang-btn:hover {
+            border-color: rgba(59, 130, 246, 0.6);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        @media (max-width: 768px) {
+            .floating-bg {
+                width: 300px !important;
+                height: 300px !important;
+                filter: blur(40px) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-bg bg1"></div>
+    <div class="floating-bg bg2"></div>
+
+    <div class="relative z-10">
+        <!-- Header -->
+        <header class="sticky top-0 z-40 backdrop-blur-md bg-slate-900/50 border-b border-blue-500/20">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg overflow-hidden">
+                        <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAQABAADASIAAhEBAxEB/8QAHQABAAEEAwEAAAAAAAAAAAAAAAECAwUIBAUGCf/EAGYQAAIBAwUHBAYCAwQHBwMFAAABAgMEBQYHERIhMTVBUWETIjJikaGxB0MUgRU..." style="width: 100%; height: 100%; object-fit: contain;">
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gradient">RM FitBot</h1>
+                        <p class="text-xs text-blue-300" data-lang="tagline">आपका Personal AI Coach</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <!-- Language Selector -->
+                    <div class="flex gap-2 bg-slate-900/50 p-1 rounded-lg border border-blue-500/20">
+                        <button class="lang-btn active" onclick="changeLanguage('hindi')">🇮🇳 हिंदी</button>
+                        <button class="lang-btn" onclick="changeLanguage('english')">🇬🇧 English</button>
+                        <button class="lang-btn" onclick="changeLanguage('hinglish')">💬 Hinglish</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-6 py-8">
+            <!-- Welcome Card -->
+            <div class="mb-8 p-6 rounded-xl card border-l-4 border-l-blue-500">
+                <div class="flex justify-between items-start mb-4 flex-wrap gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2"><span data-lang="greeting">नमस्ते</span>, अर्जुन कुमार! 👋</h2>
+                        <p class="text-blue-200"><span data-lang="bodyType">Body Type</span>: <span class="font-semibold">Mesomorph</span> | <span data-lang="goal">Goal</span>: <span class="font-semibold" data-lang="goalValue">Weight Loss</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-bold">78kg</p>
+                        <p class="text-sm text-blue-300">175cm, 28 yrs</p>
+                    </div>
+                </div>
+                <p class="text-blue-200" data-lang="welcomeMsg">आज अपनी fitness journey जारी रखें! 💪</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-4 mb-8 overflow-x-auto pb-2 flex-wrap">
+                <button class="tab-btn active" onclick="switchTab('dashboard')">📊 <span data-lang="tabDashboard">Dashboard</span></button>
+                <button class="tab-btn" onclick="switchTab('workout')">🏋️ <span data-lang="tabWorkout">Workout</span></button>
+                <button class="tab-btn" onclick="switchTab('diet')">🍽️ <span data-lang="tabDiet">Diet</span></button>
+                <button class="tab-btn" onclick="switchTab('chat')">💬 <span data-lang="tabCoach">AI Coach</span></button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <!-- Steps Card -->
+                    <div class="card stat-box p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-blue-600/20 flex items-center justify-center">
+                                <span style="font-size: 20px;">🔥</span>
+                            </div>
+                            <h3 class="font-semibold text-blue-300" data-lang="steps">Steps</h3>
+                        </div>
+                        <p class="text-3xl font-bold mb-1">8,234</p>
+                        <p class="text-sm text-slate-400"><span data-lang="target">लक्ष्य</span>: 10,000 steps</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 82%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Heart Rate Card -->
+                    <div class="card stat-box p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-purple-600/20 flex items-center justify-center">
+                                <span style="font-size: 20px;">❤️</span>
+                            </div>
+                            <h3 class="font-semibold text-purple-300" data-lang="heartRate">Heart Rate</h3>
+                        </div>
+                        <p class="text-3xl font-bold mb-1">72</p>
+                        <p class="text-sm text-slate-400">bpm (<span data-lang="normal">Normal</span>)</p>
+                        <p class="text-xs text-purple-400 mt-2">✓ <span data-lang="healthyRange">Healthy Range</span></p>
+                    </div>
+
+                    <!-- Water Card -->
+                    <div class="card stat-box p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-green-600/20 flex items-center justify-center">
+                                <span style="font-size: 20px;">💧</span>
+                            </div>
+                            <h3 class="font-semibold text-green-300" data-lang="water">Water</h3>
+                        </div>
+                        <p class="text-3xl font-bold mb-1">2L</p>
+                        <p class="text-sm text-slate-400"><span data-lang="target">लक्ष्य</span>: 3.5L</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 57%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Sleep Card -->
+                    <div class="card stat-box p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-orange-600/20 flex items-center justify-center">
+                                <span style="font-size: 20px;">🌙</span>
+                            </div>
+                            <h3 class="font-semibold text-orange-300" data-lang="sleep">Sleep</h3>
+                        </div>
+                        <p class="text-3xl font-bold mb-1">7h</p>
+                        <p class="text-sm text-slate-400" data-lang="goodQuality">Good Quality</p>
+                        <p class="text-xs text-orange-400 mt-2">✓ <span data-lang="excellentRecovery">Excellent Recovery</span></p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card p-6">
+                        <h3 class="text-lg font-bold mb-4">📈 <span data-lang="weekProgress">इस सप्ताह की प्रगति</span></h3>
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-sm text-slate-400 mb-1" data-lang="workoutConsistency">Workout Consistency</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 85%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400 mb-1" data-lang="dietAdherence">Diet Adherence</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 78%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400 mb-1" data-lang="waterIntake">Water Intake</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 92%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6">
+                        <h3 class="text-lg font-bold mb-4">🎯 <span data-lang="todayGoals">आज के लक्ष्य</span></h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300" data-lang="completeWorkout">Complete Workout</span>
+                                <span class="text-green-400 font-semibold">✓ <span data-lang="done">Done</span></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300" data-lang="drinkWater">Drink 3.5L Water</span>
+                                <span class="text-yellow-400 font-semibold">⏳ 57%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300" data-lang="stepsGoal">10,000 Steps</span>
+                                <span class="text-yellow-400 font-semibold">⏳ 82%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300" data-lang="sleepGoal">8 Hours Sleep</span>
+                                <span class="text-slate-500">⏰ <span data-lang="pending">Pending</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workout Tab -->
+            <div id="workout" class="tab-content">
+                <div class="card p-6 mb-6">
+                    <h3 class="text-xl font-bold mb-4">🏋️ <span data-lang="generateWorkout">व्यायाम योजना बनाएं</span></h3>
+                    <p class="text-slate-300 mb-4" data-lang="workoutDesc">AI आपके body type और goals के हिसाब से personalized workout plan बनाएगा</p>
+                    <button class="btn-primary" onclick="generateWorkout()">
+                        <span data-lang="generateBtn">✨ नया Workout Generate करें</span>
+                    </button>
+                </div>
+
+                <div id="workoutResult" class="card p-6" style="display: none;">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">💪 <span data-lang="todayWorkout">आज का व्यायाम</span></h3>
+                        <button class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg transition">
+                            <span data-lang="startWorkout">▶️ Start</span>
+                        </button>
+                    </div>
+                    <div id="workoutContent" class="text-slate-200 whitespace-pre-line"></div>
+                </div>
+            </div>
+
+            <!-- Diet Tab -->
+            <div id="diet" class="tab-content">
+                <div class="card p-6 mb-6">
+                    <h3 class="text-xl font-bold mb-4">🍽️ <span data-lang="generateDiet">डाइट प्लान बनाएं</span></h3>
+                    <p class="text-slate-300 mb-4" data-lang="dietDesc">AI आपके goals और preferences के अनुसार personalized diet plan बनाएगा</p>
+                    <button class="btn-primary" onclick="generateDiet()">
+                        <span data-lang="generateDietBtn">✨ नया Diet Plan Generate करें</span>
+                    </button>
+                </div>
+
+                <div id="dietResult" class="card p-6" style="display: none;">
+                    <h3 class="text-xl font-bold mb-4">🥗 <span data-lang="todayDiet">आज की डाइट</span></h3>
+                    <div id="dietContent" class="text-slate-200 whitespace-pre-line"></div>
+                </div>
+            </div>
+
+            <!-- Chat Tab -->
+            <div id="chat" class="tab-content">
+                <div class="card p-6 mb-6">
+                    <h3 class="text-xl font-bold mb-4">💬 <span data-lang="aiCoach">AI Fitness Coach</span></h3>
+                    <p class="text-slate-300 mb-4" data-lang="coachDesc">अपने fitness से जुड़े सवाल पूछें, AI coach आपकी मदद करेगा</p>
+                    
+                    <!-- Quick Questions -->
+                    <div class="mb-6">
+                        <h4 class="text-sm font-semibold text-blue-300 mb-3" data-lang="popularQuestions">लोकप्रिय सवाल:</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <button class="text-left p-3 bg-slate-800/50 hover:bg-slate-800 rounded-lg transition" onclick="askQuestion(this.textContent)">
+                                <span data-lang="q1">वजन कम करने के लिए क्या खाएं?</span>
+                            </button>
+                            <button class="text-left p-3 bg-slate-800/50 hover:bg-slate-800 rounded-lg transition" onclick="askQuestion(this.textContent)">
+                                <span data-lang="q2">सुबह workout करूं या शाम को?</span>
+                            </button>
+                            <button class="text-left p-3 bg-slate-800/50 hover:bg-slate-800 rounded-lg transition" onclick="askQuestion(this.textContent)">
+                                <span data-lang="q3">मसल्स बनाने के लिए कितना protein चाहिए?</span>
+                            </button>
+                            <button class="text-left p-3 bg-slate-800/50 hover:bg-slate-800 rounded-lg transition" onclick="askQuestion(this.textContent)">
+                                <span data-lang="q4">कार्डियो vs वेट ट्रेनिंग - क्या बेहतर है?</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="flex gap-3">
+                        <input 
+                            type="text" 
+                            id="chatInput" 
+                            data-lang-placeholder="chatPlaceholder"
+                            placeholder="अपना सवाल यहाँ लिखें..."
+                            class="flex-1 px-4 py-3 bg-slate-800/50 border border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-500 text-white"
+                            onkeypress="if(event.key === 'Enter') sendChat()"
+                        >
+                        <button class="btn-primary px-6" onclick="sendChat()">
+                            <span data-lang="sendBtn">भेजें</span> 📤
+                        </button>
+                    </div>
+                </div>
+
+                <div id="chatResult" class="card p-6" style="display: none;">
+                    <h4 class="font-semibold mb-3 text-blue-300" data-lang="aiResponse">AI Response:</h4>
+                    <div id="chatContent" class="text-slate-200 whitespace-pre-line"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center py-8 text-slate-400 text-sm">
+            <p>Made with ❤️ for Fitness Enthusiasts | RM FitBot v2.0 | 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // Language translations
+        const translations = {
+            hindi: {
+                tagline: "आपका Personal AI Coach",
+                greeting: "नमस्ते",
+                bodyType: "शरीर का प्रकार",
+                goal: "लक्ष्य",
+                goalValue: "वजन कम करना",
+                welcomeMsg: "आज अपनी fitness journey जारी रखें! 💪",
+                tabDashboard: "डैशबोर्ड",
+                tabWorkout: "व्यायाम",
+                tabDiet: "डाइट",
+                tabCoach: "AI कोच",
+                steps: "कदम",
+                target: "लक्ष्य",
+                heartRate: "हृदय गति",
+                normal: "सामान्य",
+                healthyRange: "स्वस्थ रेंज",
+                water: "पानी",
+                sleep: "नींद",
+                goodQuality: "अच्छी गुणवत्ता",
+                excellentRecovery: "बेहतरीन रिकवरी",
+                weekProgress: "इस सप्ताह की प्रगति",
+                workoutConsistency: "व्यायाम की निरंतरता",
+                dietAdherence: "डाइट का पालन",
+                waterIntake: "पानी का सेवन",
+                todayGoals: "आज के लक्ष्य",
+                completeWorkout: "व्यायाम पूरा करें",
+                done: "हो गया",
+                drinkWater: "3.5L पानी पिएं",
+                stepsGoal: "10,000 कदम",
+                sleepGoal: "8 घंटे की नींद",
+                pending: "बाकी है",
+                generateWorkout: "व्यायाम योजना बनाएं",
+                workoutDesc: "AI आपके body type और goals के हिसाब से personalized workout plan बनाएगा",
+                generateBtn: "✨ नया Workout Generate करें",
+                todayWorkout: "आज का व्यायाम",
+                startWorkout: "▶️ शुरू करें",
+                generateDiet: "डाइट प्लान बनाएं",
+                dietDesc: "AI आपके goals और preferences के अनुसार personalized diet plan बनाएगा",
+                generateDietBtn: "✨ नया Diet Plan Generate करें",
+                todayDiet: "आज की डाइट",
+                aiCoach: "AI Fitness Coach",
+                coachDesc: "अपने fitness से जुड़े सवाल पूछें, AI coach आपकी मदद करेगा",
+                popularQuestions: "लोकप्रिय सवाल:",
+                q1: "वजन कम करने के लिए क्या खाएं?",
+                q2: "सुबह workout करूं या शाम को?",
+                q3: "मसल्स बनाने के लिए कितना protein चाहिए?",
+                q4: "कार्डियो vs वेट ट्रेनिंग - क्या बेहतर है?",
+                chatPlaceholder: "अपना सवाल यहाँ लिखें...",
+                sendBtn: "भेजें",
+                aiResponse: "AI का जवाब:"
+            },
+            english: {
+                tagline: "Your Personal AI Coach",
+                greeting: "Hello",
+                bodyType: "Body Type",
+                goal: "Goal",
+                goalValue: "Weight Loss",
+                welcomeMsg: "Continue your fitness journey today! 💪",
+                tabDashboard: "Dashboard",
+                tabWorkout: "Workout",
+                tabDiet: "Diet",
+                tabCoach: "AI Coach",
+                steps: "Steps",
+                target: "Target",
+                heartRate: "Heart Rate",
+                normal: "Normal",
+                healthyRange: "Healthy Range",
+                water: "Water",
+                sleep: "Sleep",
+                goodQuality: "Good Quality",
+                excellentRecovery: "Excellent Recovery",
+                weekProgress: "This Week's Progress",
+                workoutConsistency: "Workout Consistency",
+                dietAdherence: "Diet Adherence",
+                waterIntake: "Water Intake",
+                todayGoals: "Today's Goals",
+                completeWorkout: "Complete Workout",
+                done: "Done",
+                drinkWater: "Drink 3.5L Water",
+                stepsGoal: "10,000 Steps",
+                sleepGoal: "8 Hours Sleep",
+                pending: "Pending",
+                generateWorkout: "Generate Workout Plan",
+                workoutDesc: "AI will create a personalized workout plan based on your body type and goals",
+                generateBtn: "✨ Generate New Workout",
+                todayWorkout: "Today's Workout",
+                startWorkout: "▶️ Start",
+                generateDiet: "Generate Diet Plan",
+                dietDesc: "AI will create a personalized diet plan based on your goals and preferences",
+                generateDietBtn: "✨ Generate New Diet Plan",
+                todayDiet: "Today's Diet",
+                aiCoach: "AI Fitness Coach",
+                coachDesc: "Ask your fitness-related questions, AI coach will help you",
+                popularQuestions: "Popular Questions:",
+                q1: "What should I eat to lose weight?",
+                q2: "Should I workout in the morning or evening?",
+                q3: "How much protein do I need to build muscles?",
+                q4: "Cardio vs Weight Training - Which is better?",
+                chatPlaceholder: "Type your question here...",
+                sendBtn: "Send",
+                aiResponse: "AI Response:"
+            },
+            hinglish: {
+                tagline: "Aapka Personal AI Coach",
+                greeting: "Namaste",
+                bodyType: "Body Type",
+                goal: "Goal",
+                goalValue: "Weight Loss",
+                welcomeMsg: "Aaj apni fitness journey continue karein! 💪",
+                tabDashboard: "Dashboard",
+                tabWorkout: "Workout",
+                tabDiet: "Diet",
+                tabCoach: "AI Coach",
+                steps: "Steps",
+                target: "Target",
+                heartRate: "Heart Rate",
+                normal: "Normal",
+                healthyRange: "Healthy Range",
+                water: "Water",
+                sleep: "Sleep",
+                goodQuality: "Good Quality",
+                excellentRecovery: "Excellent Recovery",
+                weekProgress: "Is Hafte Ki Progress",
+                workoutConsistency: "Workout Consistency",
+                dietAdherence: "Diet Adherence",
+                waterIntake: "Water Intake",
+                todayGoals: "Aaj Ke Goals",
+                completeWorkout: "Complete Workout",
+                done: "Done",
+                drinkWater: "3.5L Pani Piyen",
+                stepsGoal: "10,000 Steps",
+                sleepGoal: "8 Hours Ki Neend",
+                pending: "Pending",
+                generateWorkout: "Workout Plan Banaye",
+                workoutDesc: "AI aapke body type aur goals ke hisaab se personalized workout plan banayega",
+                generateBtn: "✨ Naya Workout Generate Karein",
+                todayWorkout: "Aaj Ka Workout",
+                startWorkout: "▶️ Start Karein",
+                generateDiet: "Diet Plan Banaye",
+                dietDesc: "AI aapke goals aur preferences ke anusaar personalized diet plan banayega",
+                generateDietBtn: "✨ Naya Diet Plan Generate Karein",
+                todayDiet: "Aaj Ki Diet",
+                aiCoach: "AI Fitness Coach",
+                coachDesc: "Apne fitness se jude sawal puchiye, AI coach aapki madad karega",
+                popularQuestions: "Popular Questions:",
+                q1: "Weight loss ke liye kya khana chahiye?",
+                q2: "Morning workout karun ya evening mein?",
+                q3: "Muscles banane ke liye kitna protein chahiye?",
+                q4: "Cardio vs Weight Training - Kya better hai?",
+                chatPlaceholder: "Apna sawal yahan likhein...",
+                sendBtn: "Bhejein",
+                aiResponse: "AI Ka Response:"
+            }
+        };
+
+        let currentLang = 'hindi';
+
+        // Change Language Function
+        function changeLanguage(lang) {
+            currentLang = lang;
+            
+            // Update language button states
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update all text elements
+            const elements = document.querySelectorAll('[data-lang]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            // Update placeholder
+            const chatInput = document.getElementById('chatInput');
+            const placeholderKey = chatInput.getAttribute('data-lang-placeholder');
+            if (placeholderKey && translations[lang][placeholderKey]) {
+                chatInput.placeholder = translations[lang][placeholderKey];
+            }
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Generate Workout
+        function generateWorkout() {
+            const workoutResult = document.getElementById('workoutResult');
+            const workoutContent = document.getElementById('workoutContent');
+            const btn = event.target;
+            
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Generating...';
+            
+            setTimeout(() => {
+                const workouts = {
+                    hindi: [
+                        "🏋️ **आज का व्यायाम (Today's Workout)**\n\n**Warm-up (5 min):**\n- Jumping Jacks: 2 मिनट\n- Arm Circles: 1.5 मिनट\n- Leg Swings: 1.5 मिनट\n\n**मुख्य व्यायाम (25 min):**\n1. Push-ups: 4 सेट × 12 reps\n2. Squats: 4 सेट × 15 reps\n3. Plank: 3 सेट × 45 सेकंड\n4. Dumbbell Rows: 3 सेट × 10 reps\n5. Lunges: 3 सेट × 12 reps\n\n**Cool-down (5 min):**\n- Stretching\n- Deep breathing\n\n⏱️ कुल समय: 35 मिनट\n🔥 अनुमानित कैलोरी: 280-320 kcal",
+                        "🏃 **कार्डियो सेशन**\n\n**Warm-up:**\n- Walking: 2 मिनट\n- Light jogging: 2 मिनट\n\n**मुख्य (20 min):**\n- तेज चलना: 5 मिनट\n- हल्की दौड़: 10 मिनट\n- Sprint Intervals: 5 मिनट\n\n**Cool-down:**\n- Walking: 3 मिनट\n- Stretching: 5 मिनट\n\n⏱️ कुल: 37 मिनट\n🔥 कैलोरी: 300-350 kcal"
+                    ],
+                    english: [
+                        "🏋️ **Today's Workout**\n\n**Warm-up (5 min):**\n- Jumping Jacks: 2 min\n- Arm Circles: 1.5 min\n- Leg Swings: 1.5 min\n\n**Main Workout (25 min):**\n1. Push-ups: 4 sets × 12 reps\n2. Squats: 4 sets × 15 reps\n3. Plank: 3 sets × 45 sec\n4. Dumbbell Rows: 3 sets × 10 reps\n5. Lunges: 3 sets × 12 reps\n\n**Cool-down (5 min):**\n- Stretching\n- Deep breathing\n\n⏱️ Total Duration: 35 minutes\n🔥 Estimated Calories: 280-320 kcal",
+                        "🏃 **Cardio Session**\n\n**Warm-up:**\n- Walking: 2 min\n- Light jogging: 2 min\n\n**Main (20 min):**\n- Brisk Walking: 5 min\n- Light Running: 10 min\n- Sprint Intervals: 5 min\n\n**Cool-down:**\n- Walking: 3 min\n- Stretching: 5 min\n\n⏱️ Total: 37 minutes\n🔥 Calories: 300-350 kcal"
+                    ],
+                    hinglish: [
+                        "🏋️ **Aaj Ka Workout**\n\n**Warm-up (5 min):**\n- Jumping Jacks: 2 min\n- Arm Circles: 1.5 min\n- Leg Swings: 1.5 min\n\n**Main Workout (25 min):**\n1. Push-ups: 4 sets × 12 reps\n2. Squats: 4 sets × 15 reps\n3. Plank: 3 sets × 45 sec\n4. Dumbbell Rows: 3 sets × 10 reps\n5. Lunges: 3 sets × 12 reps\n\n**Cool-down (5 min):**\n- Stretching\n- Deep breathing\n\n⏱️ Total Time: 35 minutes\n🔥 Estimated Calories: 280-320 kcal",
+                        "🏃 **Cardio Session**\n\n**Warm-up:**\n- Walking: 2 min\n- Light jogging: 2 min\n\n**Main (20 min):**\n- Tez Chalna: 5 min\n- Halki Daud: 10 min\n- Sprint Intervals: 5 min\n\n**Cool-down:**\n- Walking: 3 min\n- Stretching: 5 min\n\n⏱️ Total: 37 minutes\n🔥 Calories: 300-350 kcal"
+                    ]
+                };
+                
+                const workoutList = workouts[currentLang];
+                workoutContent.innerHTML = workoutList[Math.floor(Math.random() * workoutList.length)];
+                workoutResult.style.display = 'block';
+                workoutResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                btn.disabled = false;
+                btn.innerHTML = translations[currentLang].generateBtn;
+            }, 1000);
+        }
+
+        // Generate Diet
+        function generateDiet() {
+            const dietResult = document.getElementById('dietResult');
+            const dietContent = document.getElementById('dietContent');
+            const btn = event.target;
+            
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Generating...';
+            
+            setTimeout(() => {
+                const diets = {
+                    hindi: [
+                        "🍽️ **आज की डाइट प्लान (Weight Loss)**\n\n**सुबह का नाश्ता (8:00 AM):**\n- ओट्स दलिया: 1 कटोरी\n- केला: 1 मध्यम\n- बादाम: 5-6\n- ग्रीन टी: 1 कप\n💡 ~350 कैलोरी\n\n**मिड-मॉर्निंग (11:00 AM):**\n- मौसमी फल: 1 कटोरी\n- नारियल पानी: 1 गिलास\n💡 ~120 कैलोरी\n\n**दोपहर का खाना (1:30 PM):**\n- ब्राउन राइस: 1 कटोरी\n- दाल: 1 कटोरी\n- सब्जी (पालक/भिंडी): 1 कटोरी\n- सलाद: 1 प्लेट\n- छाछ: 1 गिलास\n💡 ~450 कैलोरी\n\n**शाम का स्नैक (4:30 PM):**\n- भुने चने: 1/2 कटोरी\n- हरी चाय: 1 कप\n💡 ~100 कैलोरी\n\n**रात का खाना (7:30 PM):**\n- रोटी: 2 (गेहूं)\n- पनीर करी: 1 कटोरी\n- सब्जी: 1 कटोरी\n- सलाद: 1 प्लेट\n💡 ~400 कैलोरी\n\n**सोने से पहले (10:00 PM):**\n- हल्दी वाला दूध: 1 गिलास\n💡 ~100 कैलोरी\n\n**📊 कुल:** ~1520 कैलोरी\n**🥗 Protein:** 65g | **🍚 Carbs:** 180g | **🥑 Fats:** 35g",
+                        "🥗 **वेजिटेरियन प्रोटीन रिच डाइट**\n\n**सुबह (7:00 AM):**\n- मूंग दाल चीला: 2\n- दही: 1 कटोरी\n- ग्रीन टी\n💡 ~380 कैलोरी\n\n**मिड-मॉर्निंग (10:00 AM):**\n- प्रोटीन शेक (सोया/मट्ठा)\n- 1 केला\n💡 ~250 कैलोरी\n\n**दोपहर (1:00 PM):**\n- क्विनोआ: 1 कटोरी\n- राजमा करी: 1 कटोरी\n- पनीर सलाद: 1 प्लेट\n💡 ~500 कैलोरी\n\n**शाम (5:00 PM):**\n- अंकुरित मूंग: 1 कटोरी\n- ग्रीन टी\n💡 ~150 कैलोरी\n\n**रात (8:00 PM):**\n- दाल खिचड़ी: 1 प्लेट\n- दही: 1 कटोरी\n- सब्जी रायता\n💡 ~350 कैलोरी\n\n**📊 कुल:** ~1630 कैलोरी\n**🥗 Protein:** 85g"
+                    ],
+                    english: [
+                        "🍽️ **Today's Diet Plan (Weight Loss)**\n\n**Breakfast (8:00 AM):**\n- Oatmeal: 1 bowl\n- Banana: 1 medium\n- Almonds: 5-6\n- Green Tea: 1 cup\n💡 ~350 calories\n\n**Mid-Morning (11:00 AM):**\n- Seasonal Fruit: 1 bowl\n- Coconut Water: 1 glass\n💡 ~120 calories\n\n**Lunch (1:30 PM):**\n- Brown Rice: 1 bowl\n- Lentils: 1 bowl\n- Vegetables (Spinach/Okra): 1 bowl\n- Salad: 1 plate\n- Buttermilk: 1 glass\n💡 ~450 calories\n\n**Evening Snack (4:30 PM):**\n- Roasted Chickpeas: 1/2 bowl\n- Green Tea: 1 cup\n💡 ~100 calories\n\n**Dinner (7:30 PM):**\n- Wheat Roti: 2\n- Paneer Curry: 1 bowl\n- Vegetables: 1 bowl\n- Salad: 1 plate\n💡 ~400 calories\n\n**Before Bed (10:00 PM):**\n- Turmeric Milk: 1 glass\n💡 ~100 calories\n\n**📊 Total:** ~1520 calories\n**🥗 Protein:** 65g | **🍚 Carbs:** 180g | **🥑 Fats:** 35g",
+                        "🥗 **Vegetarian Protein Rich Diet**\n\n**Morning (7:00 AM):**\n- Moong Dal Cheela: 2\n- Yogurt: 1 bowl\n- Green Tea\n💡 ~380 calories\n\n**Mid-Morning (10:00 AM):**\n- Protein Shake (Soy/Whey)\n- 1 Banana\n💡 ~250 calories\n\n**Lunch (1:00 PM):**\n- Quinoa: 1 bowl\n- Kidney Bean Curry: 1 bowl\n- Paneer Salad: 1 plate\n💡 ~500 calories\n\n**Evening (5:00 PM):**\n- Sprouted Moong: 1 bowl\n- Green Tea\n💡 ~150 calories\n\n**Dinner (8:00 PM):**\n- Dal Khichdi: 1 plate\n- Yogurt: 1 bowl\n- Vegetable Raita\n💡 ~350 calories\n\n**📊 Total:** ~1630 calories\n**🥗 Protein:** 85g"
+                    ],
+                    hinglish: [
+                        "🍽️ **Aaj Ka Diet Plan (Weight Loss)**\n\n**Breakfast (8:00 AM):**\n- Oats Daliya: 1 bowl\n- Kela: 1 medium\n- Badam: 5-6\n- Green Tea: 1 cup\n💡 ~350 calories\n\n**Mid-Morning (11:00 AM):**\n- Mausami Phal: 1 bowl\n- Nariyal Paani: 1 glass\n💡 ~120 calories\n\n**Lunch (1:30 PM):**\n- Brown Rice: 1 bowl\n- Dal: 1 bowl\n- Sabzi (Palak/Bhindi): 1 bowl\n- Salad: 1 plate\n- Chaach: 1 glass\n💡 ~450 calories\n\n**Evening Snack (4:30 PM):**\n- Bhune Chane: 1/2 bowl\n- Green Tea: 1 cup\n💡 ~100 calories\n\n**Dinner (7:30 PM):**\n- Roti: 2 (Gehun)\n- Paneer Curry: 1 bowl\n- Sabzi: 1 bowl\n- Salad: 1 plate\n💡 ~400 calories\n\n**Sone Se Pehle (10:00 PM):**\n- Haldi Wala Doodh: 1 glass\n💡 ~100 calories\n\n**📊 Total:** ~1520 calories\n**🥗 Protein:** 65g | **🍚 Carbs:** 180g | **🥑 Fats:** 35g",
+                        "🥗 **Vegetarian Protein Rich Diet**\n\n**Morning (7:00 AM):**\n- Moong Dal Cheela: 2\n- Dahi: 1 bowl\n- Green Tea\n💡 ~380 calories\n\n**Mid-Morning (10:00 AM):**\n- Protein Shake (Soya/Whey)\n- 1 Kela\n💡 ~250 calories\n\n**Lunch (1:00 PM):**\n- Quinoa: 1 bowl\n- Rajma Curry: 1 bowl\n- Paneer Salad: 1 plate\n💡 ~500 calories\n\n**Evening (5:00 PM):**\n- Ankurit Moong: 1 bowl\n- Green Tea\n💡 ~150 calories\n\n**Dinner (8:00 PM):**\n- Dal Khichdi: 1 plate\n- Dahi: 1 bowl\n- Sabzi Raita\n💡 ~350 calories\n\n**📊 Total:** ~1630 calories\n**🥗 Protein:** 85g"
+                    ]
+                };
+                
+                const dietList = diets[currentLang];
+                dietContent.innerHTML = dietList[Math.floor(Math.random() * dietList.length)];
+                dietResult.style.display = 'block';
+                dietResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                btn.disabled = false;
+                btn.innerHTML = translations[currentLang].generateDietBtn;
+            }, 1000);
+        }
+
+        // Ask Question
+        function askQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendChat();
+        }
+
+        // Send Chat
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            const chatResult = document.getElementById('chatResult');
+            const chatContent = document.getElementById('chatContent');
+            
+            chatResult.style.display = 'block';
+            chatContent.innerHTML = '⏳ Thinking...';
+            
+            setTimeout(() => {
+                const responses = {
+                    hindi: {
+                        default: `आपके सवाल का जवाब:\n\n"${question}"\n\n✅ यह बहुत अच्छा सवाल है! आपके fitness goals के लिए मैं सुझाव देता हूं:\n\n1. नियमित व्यायाम करें (कम से कम 30 मिनट रोज)\n2. संतुलित आहार लें (प्रोटीन, कार्ब्स, स्वस्थ वसा)\n3. पर्याप्त पानी पिएं (3-4 लीटर रोज)\n4. अच्छी नींद लें (7-8 घंटे)\n5. stress को manage करें\n\n💪 Remember: Consistency is key! छोटे कदम, बड़े बदलाव।\n\n🎯 क्या आपको और कोई specific सवाल है?`,
+                        weight: "वजन कम करने के लिए:\n\n1. कैलोरी डेफिसिट बनाए रखें\n2. प्रोटीन rich खाना खाएं\n3. प्रोसेस्ड फूड avoid करें\n4. Regular cardio + strength training\n5. भरपूर पानी पिएं\n\nयाद रखें: धीरे-धीरे और स्थिर रहें! 🎯"
+                    },
+                    english: {
+                        default: `Answer to your question:\n\n"${question}"\n\n✅ That's a great question! For your fitness goals, I suggest:\n\n1. Regular exercise (at least 30 min daily)\n2. Balanced diet (protein, carbs, healthy fats)\n3. Drink enough water (3-4 liters daily)\n4. Get good sleep (7-8 hours)\n5. Manage stress\n\n💪 Remember: Consistency is key! Small steps, big changes.\n\n🎯 Do you have any other specific questions?`,
+                        weight: "For weight loss:\n\n1. Maintain calorie deficit\n2. Eat protein-rich foods\n3. Avoid processed foods\n4. Regular cardio + strength training\n5. Drink plenty of water\n\nRemember: Slow and steady wins! 🎯"
+                    },
+                    hinglish: {
+                        default: `Aapke question ka answer:\n\n"${question}"\n\n✅ Ye bahut accha sawal hai! Aapke fitness goals ke liye main suggest karta hun:\n\n1. Regular exercise karein (kam se kam 30 min roz)\n2. Balanced diet lein (protein, carbs, healthy fats)\n3. Kaafi paani piyen (3-4 liter roz)\n4. Achi neend lein (7-8 hours)\n5. Stress ko manage karein\n\n💪 Remember: Consistency is key! Chhote kadam, bade badlaav.\n\n🎯 Kya aapko aur koi specific question hai?`,
+                        weight: "Weight loss ke liye:\n\n1. Calorie deficit maintain karein\n2. Protein rich khana khayein\n3. Processed food avoid karein\n4. Regular cardio + strength training\n5. Bharpur paani piyen\n\nYaad rakhein: Dheere-dheere aur steady! 🎯"
+                    }
+                };
+                
+                let response;
+                if (question.toLowerCase().includes('weight') || question.toLowerCase().includes('वजन') || question.toLowerCase().includes('lose')) {
+                    response = responses[currentLang].weight || responses[currentLang].default;
+                } else {
+                    response = responses[currentLang].default;
+                }
+                
+                chatContent.innerHTML = response;
+                chatResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                input.value = '';
+            }, 800);
+        }
+    </script>
+</body>
+</html>
